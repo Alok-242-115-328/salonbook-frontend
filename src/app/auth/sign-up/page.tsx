@@ -65,26 +65,28 @@ export default function SignUpPage() {
       setLoading(false);
     }
   };
-
-  const google = async () => {
+///////////////////////////////////////////////////////////
+   const google = async () => {
     setLoading(true);
     setError("");
-
-    // 👇 এই লাইনটি যোগ করুন 👇
-      //const origin = typeof window !== "undefined" ? window.location.origin : "";
     try {
-      //const result = await signIn.social({ provider: "google", callbackURL: "/dashboard" });
-      const result = await signIn.social({ provider: "google", 
-        
-         //callbackURL: "https://salonbook-eight.vercel.app/dashboard/customer", 
+      // গুগল লগইন শুরু করা
+      const result = await signIn.social({
+        provider: "google",
+        callbackURL: "https://salonbook-eight.vercel.app/dashboard/customer", // Vercel URL
+      });
 
-          callbackURL: "/dashboard/customer", 
-        
-        });// 👈 এখানে পরিবর্তন করুন
-
-      if (result.error) throw new Error(result.error.message || "Google registration failed.");
+      if (result.error) throw new Error(result.error.message || "Google sign in failed.");
+      
       const url = (result.data as { url?: string } | null)?.url;
-      if (url) window.location.href = url;
+      
+      // গুগলের লিংকে পাঠানো
+      if (url) {
+        window.location.href = url;
+      } else {
+        // যদি রিডাইরেক্ট URL না থাকে, তবে অল্টারনেটিভভাবে ড্যাশবোর্ডে পাঠানোর চেষ্টা
+        router.push("/dashboard/customer");
+      }
     } catch (err) {
       const message = (err as Error).message;
       setError(message);
@@ -92,7 +94,7 @@ export default function SignUpPage() {
       setLoading(false);
     }
   };
-
+/////////////////////////////////////////////////////////////
   return (
     <AuthShell
       title="Create your account"
