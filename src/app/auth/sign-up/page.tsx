@@ -10,9 +10,6 @@ import { dashboardPath, signIn, signUp } from "@/lib/auth-client";
 import type { AppUser } from "@/lib/types";
 import { AuthFooter, AuthShell } from "@/components/auth-shell";
 
-//import { useEffect } from "react";
-//import { authClient } from "@/lib/auth-client";
-
 export default function SignUpPage() {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -73,9 +70,11 @@ export default function SignUpPage() {
     setLoading(true);
     setError("");
     try {
-      const result = await signIn.social({ provider: "google", 
-         callbackURL: "/dashboard/customer", 
-        });
+      const result = await signIn.social({
+        provider: "google",
+        // 👈 Render-এর কাস্টম success রুট (sign-in পেজের মতো)
+        callbackURL: "https://salonbook-backend-nuic.onrender.com/api/auth/callback/google/success",
+      });
 
       if (result.error) throw new Error(result.error.message || "Google registration failed.");
       const url = (result.data as { url?: string } | null)?.url;
@@ -87,23 +86,7 @@ export default function SignUpPage() {
       setLoading(false);
     }
   };
-// useEffect(() => {
-//   const handleSession = async () => {
-//     try {
-//       const session = await authClient.getSession();
-//       if (session?.user) {
-//         const res = await apiRequest<{ token: string; user: AppUser }>("/api/session/token", { method: "POST" });
-//         setToken(res.token);
-//         const user = res.user as AppUser; // 👈 টাইপ কাস্ট করা হলো
-//         toast.success(`Welcome, ${user.name.split(" ")[0]}!`);
-//         router.push(dashboardPath(user.role));
-//       }
-//     } catch {
-//       // console.error("Session check failed");
-//     }
-//   };
-//   handleSession();
-// }, [router]);
+
   return (
     <AuthShell
       title="Create your account"
