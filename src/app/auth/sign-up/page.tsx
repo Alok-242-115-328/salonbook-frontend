@@ -81,6 +81,7 @@ export default function SignUpPage() {
       if (result.error) throw new Error(result.error.message || "Google registration failed.");
       const url = (result.data as { url?: string } | null)?.url;
       if (url) window.location.href = url;
+      else router.push("/dashboard/customer");
     } catch (err) {
       const message = (err as Error).message;
       setError(message);
