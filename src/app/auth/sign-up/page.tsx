@@ -10,6 +10,9 @@ import { dashboardPath, signIn, signUp } from "@/lib/auth-client";
 import type { AppUser } from "@/lib/types";
 import { AuthFooter, AuthShell } from "@/components/auth-shell";
 
+import { useEffect } from "react";
+import { authClient } from "@/lib/auth-client";
+
 export default function SignUpPage() {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -65,28 +68,26 @@ export default function SignUpPage() {
       setLoading(false);
     }
   };
-///////////////////////////////////////////////////////////
-   const google = async () => {
+
+  const google = async () => {
     setLoading(true);
     setError("");
-    try {
-      // গুগল লগইন শুরু করা
-      const result = await signIn.social({
-        provider: "google",
-        callbackURL: "https://salonbook-eight.vercel.app/dashboard/customer", // Vercel URL
-      });
 
-      if (result.error) throw new Error(result.error.message || "Google sign in failed.");
-      
+    // 👇 এই লাইনটি যোগ করুন 👇
+      //const origin = typeof window !== "undefined" ? window.location.origin : "";
+    try {
+      //const result = await signIn.social({ provider: "google", callbackURL: "/dashboard" });
+      const result = await signIn.social({ provider: "google", 
+        
+         callbackURL: "https://salonbook-eight.vercel.app/dashboard/customer", 
+
+          //callbackURL: "/dashboard/customer", 
+        
+        });// 👈 এখানে পরিবর্তন করুন
+
+      if (result.error) throw new Error(result.error.message || "Google registration failed.");
       const url = (result.data as { url?: string } | null)?.url;
-      
-      // গুগলের লিংকে পাঠানো
-      if (url) {
-        window.location.href = url;
-      } else {
-        // যদি রিডাইরেক্ট URL না থাকে, তবে অল্টারনেটিভভাবে ড্যাশবোর্ডে পাঠানোর চেষ্টা
-        router.push("/dashboard/customer");
-      }
+      if (url) window.location.href = url;
     } catch (err) {
       const message = (err as Error).message;
       setError(message);
@@ -94,7 +95,23 @@ export default function SignUpPage() {
       setLoading(false);
     }
   };
-/////////////////////////////////////////////////////////////
+useEffect(() => {
+  const handleSession = async () => {
+    try {
+      const session = await authClient.getSession();
+      if (session?.user) {
+        const res = await apiRequest<{ token: string; user: AppUser }>("/api/session/token", { method: "POST" });
+        setToken(res.token);
+        const user = res.user as AppUser; // 👈 টাইপ কাস্ট করা হলো
+        toast.success(`Welcome, ${user.name.split(" ")[0]}!`);
+        router.push(dashboardPath(user.role));
+      }
+    } catch {
+      // console.error("Session check failed");
+    }
+  };
+  handleSession();
+}, [router]);
   return (
     <AuthShell
       title="Create your account"
