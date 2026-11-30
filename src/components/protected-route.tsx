@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { clearToken } from "@/lib/api";
-import { dashboardPath, sessionUser, signOut, useSession } from "@/lib/auth-client";
+import { dashboardPath, resolveAppUser, signOut, useSession } from "@/lib/auth-client";
 import type { Role } from "@/lib/types";
 import { Loader } from "./loader";
 
@@ -28,12 +28,20 @@ export function ProtectedRoute({
   allow?: Role[];
 }) {
   const { data, isPending } = useSession();
-  const user = sessionUser(data);
+  // Cookie session first; falls back to the JWT session captured from the
+  // Google callback or stored earlier (works when third-party cookies are blocked).
+  const user = resolveAppUser(data);
   const router = useRouter();
   const [blocked, setBlocked] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (isPending) return;
+    const timer = setTimeout(() => setReady(true), 3500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (isPending && !ready) return;
     if (!user) {
       const callback = typeof window === "undefined" ? "/" : window.location.pathname;
       router.replace(`/auth/sign-in?callbackUrl=${encodeURIComponent(callback)}`);
@@ -47,9 +55,9 @@ export function ProtectedRoute({
     if (allow && !allow.includes(user.role)) {
       router.replace(dashboardPath(user.role));
     }
-  }, [user, isPending, router, allow]);
+  }, [user?.id, user?.role, user?.isBlocked, isPending, ready, router, allow]);
 
-  if (isPending) return <Loader label="Checking your session..." />;
+  if (isPending && !ready) return <Loader label="Checking your session..." />;
   if (blocked) {
     return (
       <div className="mx-auto max-w-xl px-4 py-24">

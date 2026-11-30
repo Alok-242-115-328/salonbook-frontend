@@ -1,3 +1,5 @@
+import type { AppUser } from "./types";
+
 const BASE_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 type ApiOptions = {
@@ -7,6 +9,7 @@ type ApiOptions = {
 };
 
 export const TOKEN_KEY = "salonbook_token";
+export const USER_KEY = "salonbook_user";
 
 export function getToken() {
   if (typeof window === "undefined") return null;
@@ -17,8 +20,25 @@ export function setToken(token: string) {
   window.localStorage.setItem(TOKEN_KEY, token);
 }
 
+export function getStoredUser(): AppUser | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(USER_KEY);
+    return raw ? (JSON.parse(raw) as AppUser) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredUser(user: AppUser) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
 export function clearToken() {
+  if (typeof window === "undefined") return;
   window.localStorage.removeItem(TOKEN_KEY);
+  window.localStorage.removeItem(USER_KEY);
 }
 
 export async function apiRequest<T>(path: string, options: ApiOptions = {}): Promise<T> {

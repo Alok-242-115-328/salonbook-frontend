@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2, Mail, Lock, Chrome } from "lucide-react";
 import { toast } from "sonner";
-import { apiRequest, setToken } from "@/lib/api";
+import { apiRequest, setStoredUser, setToken } from "@/lib/api";
 import { dashboardPath, signIn, signOut } from "@/lib/auth-client";
 import type { AppUser } from "@/lib/types";
 import { AuthFooter, AuthShell } from "@/components/auth-shell";
@@ -18,8 +18,12 @@ export default function SignInPage() {
   const [error, setError] = useState("");
 
   const finish = async () => {
-    const result = await apiRequest<{ token: string; user: AppUser }>("/api/session/token", { method: "POST" });
+    const result = await apiRequest<{ token: string; user: AppUser }>("/api/session/token", {
+      method: "POST",
+      body: { email, password },
+    });
     setToken(result.token);
+    setStoredUser(result.user);
     toast.success(`Welcome back, ${result.user.name.split(" ")[0]}.`);
     router.push(dashboardPath(result.user.role));
     router.refresh();
@@ -49,8 +53,7 @@ export default function SignInPage() {
     try {
       const result = await signIn.social({
         provider: "google",
-        // 👈 Render-এর কাস্টম success রুট
-        callbackURL: "https://salonbook-backend-nuic.onrender.com/api/auth/callback/google/success",
+        callbackURL: `${window.location.origin}/auth/callback`,
       });
 
       if (result.error) throw new Error(result.error.message || "Google sign in failed.");

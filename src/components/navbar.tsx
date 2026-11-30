@@ -7,7 +7,7 @@ import Image from "next/image";
 import { ChevronDown, LayoutDashboard, LogOut, Menu, Scissors, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { clearToken } from "@/lib/api";
-import { dashboardPath, sessionUser, signOut, useSession } from "@/lib/auth-client";
+import { dashboardPath, resolveAppUser, signOut, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -18,7 +18,7 @@ const publicLinks = [
 
 export function Navbar() {
   const { data, isPending } = useSession();
-  const user = sessionUser(data);
+  const user = isPending ? null : resolveAppUser(data);
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);

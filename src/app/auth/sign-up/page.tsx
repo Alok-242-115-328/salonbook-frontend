@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Chrome, CircleCheck, Loader2, Lock, Mail, Upload, UserRound } from "lucide-react";
 import { toast } from "sonner";
-import { apiRequest, setToken, uploadImage } from "@/lib/api";
+import { apiRequest, setStoredUser, setToken, uploadImage } from "@/lib/api";
 import { dashboardPath, signIn, signUp } from "@/lib/auth-client";
 import type { AppUser } from "@/lib/types";
 import { AuthFooter, AuthShell } from "@/components/auth-shell";
@@ -30,8 +30,12 @@ export default function SignUpPage() {
 
   const finish = async () => {
     try {
-      const result = await apiRequest<{ token: string; user: AppUser }>("/api/session/token", { method: "POST" });
+      const result = await apiRequest<{ token: string; user: AppUser }>("/api/session/token", {
+        method: "POST",
+        body: { email, password },
+      });
       setToken(result.token);
+      setStoredUser(result.user);
       toast.success("Account created successfully. Welcome to SalonBook!");
       router.push(dashboardPath(result.user.role));
     } catch {
@@ -72,8 +76,7 @@ export default function SignUpPage() {
     try {
       const result = await signIn.social({
         provider: "google",
-        // 👈 Render-এর কাস্টম success রুট (sign-in পেজের মতো)
-        callbackURL: "https://salonbook-backend-nuic.onrender.com/api/auth/callback/google/success",
+        callbackURL: `${window.location.origin}/auth/callback`,
       });
 
       if (result.error) throw new Error(result.error.message || "Google registration failed.");

@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { CalendarDays, LayoutDashboard, LogOut, ReceiptText, Scissors, UserRound, Users, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { clearToken } from "@/lib/api";
-import { sessionUser, signOut, useSession } from "@/lib/auth-client";
+import { resolveAppUser, signOut, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/lib/types";
 import { ThemeToggle } from "./theme-toggle";
@@ -30,7 +30,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
   const pathname = usePathname();
   const router = useRouter();
   const { data } = useSession();
-  const user = sessionUser(data);
+  const user = resolveAppUser(data);
 
   const logout = async () => {
     await signOut();

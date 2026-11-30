@@ -1,28 +1,29 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { setToken } from "@/lib/api";
-import { dashboardPath } from "@/lib/auth-client";
+import { getStoredUser } from "@/lib/api";
+import { captureCallbackUser, dashboardPath } from "@/lib/auth-client";
 
 export default function AuthCallback() {
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   useEffect(() => {
-    const token = searchParams.get("token");
-    const role = searchParams.get("role") as "admin" | "customer" | null;
-
-    if (token && role) {
-      setToken(token); // JWT টোকেন সেভ
+    const user = captureCallbackUser() ?? getStoredUser();
+    if (user) {
+      try {
+        window.sessionStorage.removeItem("google_login_toast");
+      } catch {
+        // ignore
+      }
       toast.success("Logged in successfully!");
-      router.push(dashboardPath(role)); // ড্যাশবোর্ডে পাঠান
+      router.replace(dashboardPath(user.role));
     } else {
       toast.error("Authentication failed. Please try again.");
-      router.push("/auth/sign-in");
+      router.replace("/auth/sign-in");
     }
-  }, [router, searchParams]);
+  }, [router]);
 
   return (
     <div className="min-h-screen flex items-center justify-center">

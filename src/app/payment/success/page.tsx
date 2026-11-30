@@ -10,6 +10,7 @@ import { CustomerOnly } from "@/components/protected-route";
 function SuccessContent() {
   const [sessionId, setSessionId] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const [checking, setChecking] = useState(false);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("session_id") ?? "";
@@ -18,13 +19,17 @@ function SuccessContent() {
 
     let active = true;
     let attempts = 0;
+    setChecking(true);
     const check = async () => {
       try {
         const result = await apiRequest<{ paid: boolean }>(
           `/api/payments/verify-session?session_id=${encodeURIComponent(id)}`,
         );
         if (result.paid) {
-          if (active) setConfirmed(true);
+          if (active) {
+            setConfirmed(true);
+            setChecking(false);
+          }
           return;
         }
       } catch {
@@ -33,6 +38,8 @@ function SuccessContent() {
       if (active && attempts < 15) {
         attempts += 1;
         setTimeout(check, 2000);
+      } else if (active) {
+        setChecking(false);
       }
     };
 
@@ -54,20 +61,27 @@ function SuccessContent() {
         <p className="mt-3 leading-7 muted-text">
           {confirmed
             ? "Stripe has confirmed your payment. Your appointment now shows as paid."
-            : "Thank you. Your payment is being verified securely. Your appointment will show as paid once Stripe confirms the webhook."}
+            : checking
+              ? "Thank you. Your payment is being verified securely. This only takes a moment."
+              : "Payment received. If your appointment still shows unpaid, refresh the status or check your appointments in a minute."}
         </p>
         {sessionId && (
           <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-xs font-medium dark:bg-slate-800">
             {confirmed ? (
               <CheckCircle2 size={14} className="text-emerald-600" />
-            ) : (
+            ) : checking ? (
               <Loader2 size={14} className="animate-spin text-emerald-600" />
+            ) : (
+              <CheckCircle2 size={14} className="text-emerald-600" />
             )}{" "}
             Session {shortId(sessionId)}
           </p>
         )}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/dashboard/customer/appointments" className="btn-primary">View my appointments</Link>
+          {!confirmed && !checking && (
+            <button type="button" onClick={() => window.location.reload()} className="btn-primary">Refresh status</button>
+          )}
+          <Link href="/dashboard/customer/appointments" className={confirmed || checking ? "btn-primary" : "btn-secondary"}>View my appointments</Link>
           <Link href="/" className="btn-secondary">Back to home</Link>
         </div>
       </div>
