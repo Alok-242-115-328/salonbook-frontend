@@ -3,7 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { CalendarCheck2, CalendarDays, CircleX, Clock3, ListChecks } from "lucide-react";
+import { toast } from "sonner";
 import { apiRequest } from "@/lib/api";
 import type { Appointment } from "@/lib/types";
 import { formatDate, formatMoney, serviceOf } from "@/lib/utils";
@@ -17,6 +19,17 @@ function CustomerOverview() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  useEffect(() => {
+    const fromGoogle = searchParams.get("from") === "google" || (typeof window !== "undefined" && sessionStorage.getItem("post_google_login_toast") === "1");
+    if (fromGoogle) {
+      toast.success("Successfully logged in with Google.");
+      if (typeof window !== "undefined") sessionStorage.removeItem("post_google_login_toast");
+      if (searchParams.get("from") === "google") router.replace("/dashboard/customer");
+    }
+  }, [searchParams, router]);
 
   useEffect(() => {
     apiRequest<{ appointments: Appointment[] }>("/api/appointments/mine")

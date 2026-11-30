@@ -72,18 +72,11 @@ export default function SignUpPage() {
   const google = async () => {
     setLoading(true);
     setError("");
-
-    // 👇 এই লাইনটি যোগ করুন 👇
-      //const origin = typeof window !== "undefined" ? window.location.origin : "";
     try {
-      //const result = await signIn.social({ provider: "google", callbackURL: "/dashboard" });
+      if (typeof window !== "undefined") sessionStorage.setItem("post_google_login_toast", "1");
       const result = await signIn.social({ provider: "google", 
-        
-         callbackURL: "https://salonbook-eight.vercel.app/dashboard/customer", 
-
-          //callbackURL: "/dashboard/customer", 
-        
-        });// 👈 এখানে পরিবর্তন করুন
+         callbackURL: "/dashboard/customer", 
+        });
 
       if (result.error) throw new Error(result.error.message || "Google registration failed.");
       const url = (result.data as { url?: string } | null)?.url;

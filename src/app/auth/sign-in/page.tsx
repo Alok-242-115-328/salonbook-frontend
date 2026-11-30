@@ -50,14 +50,11 @@ export default function SignInPage() {
     setLoading(true);
     setError("");
     try {
-      //const result = await signIn.social({ provider: "google", callbackURL: "/dashboard" });
+      if (typeof window !== "undefined") sessionStorage.setItem("post_google_login_toast", "1");
       const result = await signIn.social({
          provider: "google", 
-        // callbackURL: `${origin}/dashboard`  });// 👈 এখানে পরিবর্তন করুন
-         callbackURL: "https://salonbook-eight.vercel.app/dashboard/customer", 
-         //callbackURL: "/dashboard/customer", //
-        }); // 👈 সম্পূর্ণ URL
-
+         callbackURL: "/dashboard/customer", 
+        });
 
       if (result.error) throw new Error(result.error.message || "Google sign in failed.");
       const url = (result.data as { url?: string } | null)?.url;
