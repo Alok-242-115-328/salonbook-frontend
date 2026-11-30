@@ -3,13 +3,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
 import { CalendarCheck2, CalendarDays, CircleX, Clock3, ListChecks } from "lucide-react";
-import { toast } from "sonner";
-import { apiRequest, setToken } from "@/lib/api";
-import type { Appointment, AppUser } from "@/lib/types";
+import { apiRequest } from "@/lib/api";
+import type { Appointment } from "@/lib/types";
 import { formatDate, formatMoney, serviceOf } from "@/lib/utils";
-import { dashboardPath } from "@/lib/auth-client";
 import { CustomerOnly } from "@/components/protected-route";
 import { EmptyState } from "@/components/service-card";
 import { StatsCard } from "@/components/dashboard-shell";
@@ -20,27 +17,6 @@ function CustomerOverview() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const searchParams = useSearchParams();
-  const router = useRouter();
-
-  useEffect(() => {
-    const fromGoogle = searchParams.get("from") === "google" || (typeof window !== "undefined" && sessionStorage.getItem("post_google_login_toast") === "1");
-    if (fromGoogle) {
-      if (typeof window !== "undefined") sessionStorage.removeItem("post_google_login_toast");
-      apiRequest<{ token: string; user: AppUser }>("/api/session/token", { method: "POST" })
-        .then((result) => {
-          setToken(result.token);
-          toast.success("Successfully logged in with Google.");
-          const dest = dashboardPath(result.user.role);
-          if (dest !== "/dashboard/customer") router.replace(dest);
-          else if (searchParams.get("from") === "google") router.replace("/dashboard/customer");
-        })
-        .catch(() => {
-          toast.success("Successfully logged in with Google.");
-          if (searchParams.get("from") === "google") router.replace("/dashboard/customer");
-        });
-    }
-  }, [searchParams, router]);
 
   useEffect(() => {
     apiRequest<{ appointments: Appointment[] }>("/api/appointments/mine")

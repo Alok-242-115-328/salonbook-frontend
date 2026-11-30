@@ -35,14 +35,6 @@ export function ProtectedRoute({
   useEffect(() => {
     if (isPending) return;
     if (!user) {
-      const fromGoogle = typeof window !== "undefined" && sessionStorage.getItem("post_google_login_toast") === "1";
-      if (fromGoogle) {
-        const t = setTimeout(() => {
-          const cb = window.location.pathname;
-          router.replace(`/auth/sign-in?callbackUrl=${encodeURIComponent(cb)}`);
-        }, 900);
-        return () => clearTimeout(t);
-      }
       const callback = typeof window === "undefined" ? "/" : window.location.pathname;
       router.replace(`/auth/sign-in?callbackUrl=${encodeURIComponent(callback)}`);
       return;
