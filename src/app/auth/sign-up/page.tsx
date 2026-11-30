@@ -10,8 +10,8 @@ import { dashboardPath, signIn, signUp } from "@/lib/auth-client";
 import type { AppUser } from "@/lib/types";
 import { AuthFooter, AuthShell } from "@/components/auth-shell";
 
-import { useEffect } from "react";
-import { authClient } from "@/lib/auth-client";
+//import { useEffect } from "react";
+//import { authClient } from "@/lib/auth-client";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -95,23 +95,23 @@ export default function SignUpPage() {
       setLoading(false);
     }
   };
-useEffect(() => {
-  const handleSession = async () => {
-    try {
-      const session = await authClient.getSession();
-      if (session?.user) {
-        const res = await apiRequest<{ token: string; user: AppUser }>("/api/session/token", { method: "POST" });
-        setToken(res.token);
-        const user = res.user as AppUser; // 👈 টাইপ কাস্ট করা হলো
-        toast.success(`Welcome, ${user.name.split(" ")[0]}!`);
-        router.push(dashboardPath(user.role));
-      }
-    } catch {
-      // console.error("Session check failed");
-    }
-  };
-  handleSession();
-}, [router]);
+// useEffect(() => {
+//   const handleSession = async () => {
+//     try {
+//       const session = await authClient.getSession();
+//       if (session?.user) {
+//         const res = await apiRequest<{ token: string; user: AppUser }>("/api/session/token", { method: "POST" });
+//         setToken(res.token);
+//         const user = res.user as AppUser; // 👈 টাইপ কাস্ট করা হলো
+//         toast.success(`Welcome, ${user.name.split(" ")[0]}!`);
+//         router.push(dashboardPath(user.role));
+//       }
+//     } catch {
+//       // console.error("Session check failed");
+//     }
+//   };
+//   handleSession();
+// }, [router]);
   return (
     <AuthShell
       title="Create your account"
