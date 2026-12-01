@@ -62,7 +62,7 @@ body {
   background-size: cover;
   background-position: center;
   animation: slideShow 32s linear infinite;
-  opacity: 0.15;
+  opacity: 0.5;
 }
 
 @keyframes slideShow {
