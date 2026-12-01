@@ -1,6 +1,4 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 :root {
   color-scheme: light;
@@ -51,20 +49,31 @@ body {
 ::selection {
   @apply bg-rose-200 text-rose-950;
 }
-/* 👈 ব্যাকগ্রাউন্ড ইমেজ অ্যানিমেশনের জন্য */
-.animated-bg-image {
-  background-image: url('https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=1920&auto=format&fit=crop'); 
-  /* 👆 এখানে আপনার পছন্দের যেকোনো ছবির লিংক দিতে পারেন, অথবা public ফোল্ডারের ছবি ব্যবহার করতে পারেন */
-  
-  animation: slowlyZoom 30s ease-in-out infinite alternate;
-  opacity: 0.2; /* ছবিটির স্বচ্ছতা (0.1 মানে খুব হালকা, 1 মানে সলিড) */
+
+/* 👈 ব্যাকগ্রাউন্ড ইমেজ স্লাইডার */
+.animated-bg-slider {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  animation: slideShow 32s linear infinite;
+  opacity: 0.15; /* 👈 ট্রান্সপারেন্সি এখানে (0.1 থেকে 0.3) */
 }
 
-@keyframes slowlyZoom {
-  0% {
-    transform: scale(1) translate(0, 0);
+@keyframes slideShow {
+  0%, 20% {
+    background-image: url('https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=1920&auto=format&fit=crop'); /* ১ম ছবি */
   }
-  100% {
-    transform: scale(1.1) translate(-2%, -2%);
+  25%, 45% {
+    background-image: url('https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?q=80&w=1920&auto=format&fit=crop'); /* ২য় ছবি */
+  }
+  50%, 70% {
+    background-image: url('https://images.unsplash.com/photo-1516975080661-16d7b0c1e8e8?q=80&w=1920&auto=format&fit=crop'); /* ৩য় ছবি */
+  }
+  75%, 100% {
+    background-image: url('https://images.unsplash.com/photo-1600948836101-f9ffda59d250?q=80&w=1920&auto=format&fit=crop'); /* ৪র্থ ছবি */
   }
 }
