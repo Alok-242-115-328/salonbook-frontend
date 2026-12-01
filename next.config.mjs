@@ -17,6 +17,16 @@ const nextConfig = {
       },
     ];
   },
+
+  // 👈 Turbopack এরর সমাধানের জন্য এই অংশটি যোগ করুন
+  turbopack: {
+    resolveAlias: {
+      fs: { browser: './empty.js' }, // fs মডিউল ইগনোর করতে
+      module: { browser: './empty.js' }, // module মডিউল ইগনোর করতে
+      v8: { browser: './empty.js' }, // v8 মডিউল ইগনোর করতে
+      perf_hooks: { browser: './empty.js' }, // perf_hooks মডিউল ইগনোর করতে
+    },
+  },
 };
 
 export default nextConfig;
