@@ -51,3 +51,20 @@ body {
 ::selection {
   @apply bg-rose-200 text-rose-950;
 }
+/* 👈 ব্যাকগ্রাউন্ড ইমেজ অ্যানিমেশনের জন্য */
+.animated-bg-image {
+  background-image: url('https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=1920&auto=format&fit=crop'); 
+  /* 👆 এখানে আপনার পছন্দের যেকোনো ছবির লিংক দিতে পারেন, অথবা public ফোল্ডারের ছবি ব্যবহার করতে পারেন */
+  
+  animation: slowlyZoom 30s ease-in-out infinite alternate;
+  opacity: 0.6; /* ছবিটির স্বচ্ছতা (0.1 মানে খুব হালকা, 1 মানে সলিড) */
+}
+
+@keyframes slowlyZoom {
+  0% {
+    transform: scale(1) translate(0, 0);
+  }
+  100% {
+    transform: scale(1.1) translate(-2%, -2%);
+  }
+}

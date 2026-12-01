@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { AnimatedBackground } from "@/components/animated-background";
-import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
+import { Footer } from "@/components/footer";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
@@ -13,12 +12,17 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body>
+      <body className="relative min-h-screen overflow-x-hidden">
+        {/* 👈 ধীরগতিতে চলা/জুম হওয়া ব্যাকগ্রাউন্ড ছবি */}
+        <div className="animated-bg-image fixed inset-0 z-[-1] bg-cover bg-center bg-no-repeat"></div>
+
         <Providers>
-          <AnimatedBackground />
-          <Navbar />
-          <main className="min-h-[60vh]">{children}</main>
-          <Footer />
+          {/* 👈 মূল কন্টেন্ট (যাতে ব্যাকগ্রাউন্ডের উপরে দেখা যায়) */}
+          <div className="relative z-10 flex min-h-screen flex-col">
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
         </Providers>
       </body>
     </html>
