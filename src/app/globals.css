@@ -1,81 +1,64 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-:root {
-  color-scheme: light;
-}
-
-.dark {
-  color-scheme: dark;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  @apply bg-rose-50/60 text-slate-900 antialiased transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100;
-}
-
-@layer components {
-  .surface {
-    @apply rounded-3xl border border-white/70 bg-white/85 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/75;
-  }
-
-  .input-field {
-    @apply w-full rounded-2xl border border-rose-100 bg-white/90 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-rose-400 focus:ring-4 focus:ring-rose-100 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40;
-  }
-
-  .label-field {
-    @apply mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200;
-  }
-
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-600/20 transition hover:-translate-y-0.5 hover:bg-rose-700 focus:outline-none focus:ring-4 focus:ring-rose-200 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 dark:focus:ring-rose-900;
-  }
-
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-rose-200 bg-white/80 px-5 py-3 text-sm font-semibold text-rose-700 transition hover:border-rose-400 hover:bg-rose-50 focus:outline-none focus:ring-4 focus:ring-rose-100 dark:border-slate-700 dark:bg-slate-900/70 dark:text-rose-300 dark:hover:bg-slate-800 dark:focus:ring-rose-950/40;
-  }
-
-  .section-title {
-    @apply text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl;
-  }
-
-  .muted-text {
-    @apply text-slate-600 dark:text-slate-300;
-  }
-}
-
-::selection {
-  @apply bg-rose-200 text-rose-950;
-}
-
-/* 👈 ব্যাকগ্রাউন্ড ইমেজ স্লাইডার */
+/* 👈 প্রফেশনাল ব্যাকগ্রাউন্ড ইমেজ স্লাইডার (স্মুথ, নো-ফ্লিকার) */
 .animated-bg-slider {
   position: fixed;
   inset: 0;
   z-index: -1;
   width: 100%;
   height: 100%;
-  background-size: cover;
-  background-position: center;
-  animation: slideShow 32s linear infinite;
   opacity: 0.5;
+  /* কালো স্ক্রিন এড়াতে ব্যাকগ্রাউন্ডে একটি হালকা ডার্ক কালার */
+  background-color: #0f172a; 
+  overflow: hidden;
 }
 
-@keyframes slideShow {
-  0%, 20% {
-    background-image: url('https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=1920&auto=format&fit=crop');
-  }
-  25%, 45% {
-    background-image: url('https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?q=80&w=1920&auto=format&fit=crop');
-  }
-  50%, 70% {
-    background-image: url('https://images.unsplash.com/photo-1516975080661-16d7b0c1e8e8?q=80&w=1920&auto=format&fit=crop');
-  }
-  75%, 100% {
-    background-image: url('https://images.unsplash.com/photo-1600948836101-f9ffda59d250?q=80&w=1920&auto=format&fit=crop');
-  }
+/* ১ম ছবি (মূল এলিমেন্ট) */
+.animated-bg-slider::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=1920&auto=format&fit=crop');
+  background-size: cover;
+  background-position: center;
+  animation: smoothSlide 32s ease-in-out infinite, panLeftToRight 8s linear infinite alternate;
+}
+
+/* ২য় ও ৩য় ছবি (::after দিয়ে অল্টারনেট) */
+.animated-bg-slider::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?q=80&w=1920&auto=format&fit=crop');
+  background-size: cover;
+  background-position: center;
+  animation: smoothSlide 32s ease-in-out infinite;
+  animation-delay: -16s; /* মাঝখান থেকে শুরু হবে */
+  opacity: 0;
+}
+
+/* ৪র্থ ছবি (মূল এলিমেন্টের ব্যাকগ্রাউন্ড) */
+.animated-bg-slider {
+  background-image: url('https://images.unsplash.com/photo-1516975080661-16d7b0c1e8e8?q=80&w=1920&auto=format&fit=crop');
+  background-size: cover;
+  background-position: center;
+  animation: smoothSlideAlt 32s ease-in-out infinite;
+}
+
+/* স্মুথ ফেড ইন-আউট অ্যানিমেশন */
+@keyframes smoothSlide {
+  0%, 100% { opacity: 0; z-index: 1; }
+  5%, 25% { opacity: 1; z-index: 3; }
+  30%, 50% { opacity: 0; z-index: 1; }
+  55%, 75% { opacity: 1; z-index: 2; }
+  80%, 95% { opacity: 0; z-index: 1; }
+}
+
+@keyframes smoothSlideAlt {
+  0%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0; }
+}
+
+/* বাম থেকে ডানে ছবি মুভ করার (Pan) ইফেক্ট */
+@keyframes panLeftToRight {
+  0% { transform: scale(1.05) translateX(-2%); }
+  100% { transform: scale(1.05) translateX(2%); }
 }
