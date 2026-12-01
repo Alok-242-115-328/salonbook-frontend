@@ -57,7 +57,7 @@ body {
   /* 👆 এখানে আপনার পছন্দের যেকোনো ছবির লিংক দিতে পারেন, অথবা public ফোল্ডারের ছবি ব্যবহার করতে পারেন */
   
   animation: slowlyZoom 30s ease-in-out infinite alternate;
-  opacity: 0.6; /* ছবিটির স্বচ্ছতা (0.1 মানে খুব হালকা, 1 মানে সলিড) */
+  opacity: 0.2; /* ছবিটির স্বচ্ছতা (0.1 মানে খুব হালকা, 1 মানে সলিড) */
 }
 
 @keyframes slowlyZoom {
