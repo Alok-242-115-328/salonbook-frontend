@@ -1,43 +1,26 @@
-"use client";
+import type { Metadata } from "next";
+import "./globals.css";
+import { AnimatedBackground } from "@/components/animated-background";
+import { Footer } from "@/components/footer";
+import { Navbar } from "@/components/navbar";
+import { Providers } from "@/components/providers";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { resolveAppUser, useSession } from "@/lib/auth-client";
-import { DashboardShell } from "@/components/dashboard-shell";
-import { Loader } from "@/components/loader";
-import { ProtectedRoute } from "@/components/protected-route";
+export const metadata: Metadata = {
+  title: { default: "SalonBook | Book your salon visit", template: "%s | SalonBook" },
+  description: "Explore salon services, request appointments and manage your bookings online.",
+};
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
-  const { data, isPending } = useSession();
-  const user = resolveAppUser(data);
-  const [ready, setReady] = useState(false);
-  const [hasToken, setHasToken] = useState(false);
-
-  useEffect(() => {
-    // localStorage-এ টোকেন আছে কি না চেক
-    const token = localStorage.getItem("auth_token");
-    setHasToken(!!token);
-
-    // ৩.৫ সেকেন্ড পর ready
-    const timer = setTimeout(() => setReady(true), 3500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // যদি সেশন লোড হচ্ছে অথবা টোকেন না থাকে, তবে লোডার দেখান
-  if (isPending && !ready) {
-    return <Loader label="Preparing your dashboard..." />;
-  }
-
-  // যদি টোকেন না থাকে এবং সেশনও না থাকে, তবে সাইন-ইন পেজে পাঠান
-  if (!hasToken && !user) {
-    router.push("/auth/sign-in");
-    return <Loader label="Redirecting to sign in..." />;
-  }
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ProtectedRoute>
-      <DashboardShell role={user?.role ?? "customer"}>{children}</DashboardShell>
-    </ProtectedRoute>
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <Providers>
+          <AnimatedBackground />
+          <Navbar />
+          <main className="min-h-[60vh]">{children}</main>
+          <Footer />
+        </Providers>
+      </body>
+    </html>
   );
 }
